@@ -102,48 +102,7 @@
     });
   }
 
-  /* ---- Typing animation ---- */
-  var typedTextEl = document.getElementById('typed-text');
-  var phrases = [
-    'Student // Aspiring Software Engineer',
-    'C++ Developer',
-    'Problem Solver',
-    'Lifelong Learner',
-  ];
-  var phraseIndex = 0;
-  var charIndex = 0;
-  var isDeleting = false;
-  var typeSpeed = 80;
-  var deleteSpeed = 40;
-  var pauseEnd = 2000;
-  var pauseStart = 500;
-
-  function typeEffect() {
-    var currentPhrase = phrases[phraseIndex];
-
-    if (isDeleting) {
-      charIndex--;
-      typeSpeed = deleteSpeed;
-    } else {
-      charIndex++;
-      typeSpeed = 80;
-    }
-
-    typedTextEl.textContent = currentPhrase.substring(0, charIndex);
-
-    if (!isDeleting && charIndex === currentPhrase.length) {
-      typeSpeed = pauseEnd;
-      isDeleting = true;
-    } else if (isDeleting && charIndex === 0) {
-      isDeleting = false;
-      phraseIndex = (phraseIndex + 1) % phrases.length;
-      typeSpeed = pauseStart;
-    }
-
-    setTimeout(typeEffect, typeSpeed);
-  }
-
-  typeEffect();
+  /* ---- Typing animation removed (replaced by tech ticker) ---- */
 
   /* ---- Stat counter animation ---- */
   var statNumbers = document.querySelectorAll('.stat-number[data-target]');
