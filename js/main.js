@@ -10,6 +10,7 @@
   let lastScroll = 0;
 
   function handleNavbarScroll() {
+    if (!navbar) return;
     const scrollY = window.scrollY;
     if (scrollY > 50) {
       navbar.classList.add('scrolled');
@@ -25,9 +26,10 @@
   /* ---- Mobile menu toggle ---- */
   const navToggle = document.getElementById('nav-toggle');
   const navMenu = document.getElementById('nav-menu');
-  const navLinks = navMenu.querySelectorAll('.nav-link');
+  const navLinks = navMenu ? navMenu.querySelectorAll('.nav-link') : [];
 
   function toggleMenu() {
+    if (!navToggle || !navMenu) return;
     const isOpen = navMenu.classList.contains('open');
     navMenu.classList.toggle('open');
     navToggle.classList.toggle('open');
@@ -36,13 +38,15 @@
   }
 
   function closeMenu() {
-    navMenu.classList.remove('open');
-    navToggle.classList.remove('open');
-    navToggle.setAttribute('aria-expanded', 'false');
+    if (navMenu) navMenu.classList.remove('open');
+    if (navToggle) {
+      navToggle.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+    }
     document.body.style.overflow = '';
   }
 
-  navToggle.addEventListener('click', toggleMenu);
+  if (navToggle) navToggle.addEventListener('click', toggleMenu);
 
   navLinks.forEach(function (link) {
     link.addEventListener('click', closeMenu);
@@ -238,15 +242,24 @@
 
   /* ---- Theme toggle ---- */
   var themeToggle = document.getElementById('theme-toggle');
-  var savedTheme = localStorage.getItem('theme') || 'light';
+  var savedTheme = 'light';
+  try {
+    savedTheme = localStorage.getItem('theme') || 'light';
+  } catch (err) {
+    // localStorage can be blocked (private mode / strict privacy settings)
+  }
   document.documentElement.setAttribute('data-theme', savedTheme);
 
-  themeToggle.addEventListener('click', function () {
-    var current = document.documentElement.getAttribute('data-theme');
-    var next = current === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('theme', next);
-  });
+  if (themeToggle) {
+    themeToggle.addEventListener('click', function () {
+      var current = document.documentElement.getAttribute('data-theme');
+      var next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('theme', next);
+      } catch (err) {}
+    });
+  }
 
   /* ---- Stacking cards scroll effect ----
      Each .stack-card is position:sticky with a per-card top offset
@@ -296,17 +309,19 @@
 
   /* ---- Keyboard: close menu on Escape ---- */
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && navMenu.classList.contains('open')) {
+    if (e.key === 'Escape' && navMenu && navMenu.classList.contains('open')) {
       closeMenu();
     }
   });
 
   /* ---- Close mobile menu on resize to desktop ---- */
   var mediaQuery = window.matchMedia('(min-width: 769px)');
-  mediaQuery.addEventListener('change', function (e) {
-    if (e.matches) {
-      closeMenu();
-    }
-  });
+  if (mediaQuery.addEventListener) {
+    mediaQuery.addEventListener('change', function (e) {
+      if (e.matches) {
+        closeMenu();
+      }
+    });
+  }
 
 })();
